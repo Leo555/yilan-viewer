@@ -37,6 +37,7 @@ const MIME = {
   '.txt': 'text/plain; charset=utf-8',
   '.epub': 'application/epub+zip',
   '.pdf': 'application/pdf',
+  '.ofd': 'application/ofd',
   '.wasm': 'application/wasm',
   '.bcmap': 'application/octet-stream',
   '.pfb': 'application/octet-stream',

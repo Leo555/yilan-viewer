@@ -294,9 +294,10 @@ export async function fetchExamples() {
       return res.json();
     };
     let data = await read('./examples/manifest.json');
-    // 部署改名后，CDN 或旧版 Service Worker 可能仍返回旧版中文清单；当前只接受 ASCII 路径，
-    // 会把 113 个文件全部过滤掉，只剩 README.md。检测到旧清单就加随机参数绕过缓存重取一次。
-    const legacy = (d) => d?.files?.some((f) => /[^\x00-\x7F]/.test(f.path)) || d?.order?.some((s) => /[^\x00-\x7F]/.test(s));
+    // 部署改名后，CDN 或旧版 Service Worker 可能仍返回旧版「中文目录」清单；
+    // 只按目录名判断，中文文件名（OFD 示例等）是正常清单，不能误判成旧版。
+    const legacy = (d) => d?.order?.some((s) => /[^\x00-\x7F]/.test(s))
+      || d?.files?.some((f) => /[^\x00-\x7F]/.test(String(f.path).split('/')[0]));
     if (legacy(data)) {
       console.warn('示例清单是旧版本，正在绕过缓存重新获取');
       data = await read(`./examples/manifest.json?v=${Date.now()}`);
@@ -309,8 +310,9 @@ export async function fetchExamples() {
       }
     }
     const now = Date.now();
-    // 示例路径统一用英文：每段只允许字母、数字、. _ - 空格，且不能是 . 或 ..
-    const safe = (p) => typeof p === 'string' && p.split('/').every((s) => /^[A-Za-z0-9._ \-]+$/.test(s) && s !== '.' && s !== '..');
+    // 目录名统一用英文；文件名允许中文（OFD 样例等）。每段只允许 Unicode 字母 / 数字、
+    // . _ - 空格与常见中文标点，且不能是 . 或 ..，拼接 URL 时再逐段 encodeURIComponent。
+    const safe = (p) => typeof p === 'string' && p.split('/').every((s) => /^[\p{L}\p{N}._ \-、，（）·]+$/u.test(s) && s !== '.' && s !== '..');
     return files
       .filter((f) => safe(f.path))
       .map((f) => {

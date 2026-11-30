@@ -101,7 +101,7 @@ src/
   route.js            hash 路由
   code-html.js        源码分块 HTML 生成（主线程与 Worker 共用）
   highlight-worker.js 后台高亮 Worker
-  docviewers.js       PDF / EPUB / Word / 表格 / 演示文稿 / 音视频 / 字体 / 漫画 / iWork / 证书（DER）
+  docviewers.js       PDF / EPUB / Word / 表格 / 演示文稿 / 音视频 / 字体 / 漫画 / iWork / 证书（DER）/ OFD
   x509.js             X.509 证书解析（ASN.1 DER）
   views/code.js       源码视图
   views/preview.js    图片、Markdown、CSV、HTML / SVG、JSON 树
@@ -126,6 +126,8 @@ npm run vendor   # 重新生成 vendor/
 ```bash
 npm run examples          # 增删示例后重新生成 examples/manifest.json
 npm run examples:docs     # 重新生成 examples/documents/ 下的 PDF / EPUB / Word / Excel / PPT
+npm run examples:ofd      # 按 GB/T 33190 标准能力生成 6 个 OFD demo，并重建清单
+npm run examples:ofd      # 重新生成 examples/documents/ofd/ 下按 GB/T 33190 生成的验证样例
 npm run examples:media    # 重新生成 examples/media/ 下的全部图片、视频、音频（仅 macOS）
 npm run examples:formats  # 只从现有 PNG / MP4 / GIF 转出 WebP、AVIF、APNG、TIFF、WebM、MOV、AV1 及各类音频（ffmpeg-static，跨平台）
 npm run examples:misc     # 重新生成 examples/misc/ 下的 Jupyter、日历、联系人、演示证书（需 openssl）、tar.gz、漫画

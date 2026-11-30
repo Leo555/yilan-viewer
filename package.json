@@ -12,6 +12,7 @@
     "vendor": "node scripts/vendor.mjs",
     "examples": "node scripts/examples.mjs",
     "examples:docs": "node scripts/make-doc-examples.mjs && node scripts/examples.mjs",
+    "examples:ofd": "node scripts/make-ofd-examples.mjs && node scripts/examples.mjs",
     "examples:media": "swift scripts/make-media-examples.swift && node scripts/make-media-formats.mjs && node scripts/examples.mjs",
     "examples:formats": "node scripts/make-media-formats.mjs && node scripts/examples.mjs",
     "examples:misc": "node scripts/make-misc-examples.mjs && node scripts/examples.mjs"
