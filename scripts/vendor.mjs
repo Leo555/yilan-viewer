@@ -35,6 +35,8 @@ const files = [
   ['node_modules/mammoth/LICENSE', 'vendor/mammoth/LICENSE'],
   ['node_modules/xlsx/dist/xlsx.full.min.js', 'vendor/xlsx/xlsx.full.min.js'],
   ['node_modules/xlsx/LICENSE', 'vendor/xlsx/LICENSE'],
+  ['node_modules/@ofdjs/viewer/dist/browser/ofdjs.js', 'vendor/ofd/ofdjs.js'],
+  ['node_modules/@ofdjs/viewer/LICENSE', 'vendor/ofd/LICENSE'],
 ];
 
 // 整个目录复制：PDF 的中日韩字符映射、标准字体、图像解码 wasm、色彩配置、批注图标

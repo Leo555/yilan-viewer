@@ -9,7 +9,7 @@
 | 类别 | 格式 | 说明 |
 | --- | --- | --- |
 | PDF | `.pdf` | pdf.js 渲染，可选中文字；支持查找、缩放、密码保护的文件，链接和批注可点击 |
-| OFD | `.ofd` | 国产版式文档（GB/T 33190）：按页还原文字、图片与基础图形，可翻页 / 缩放；不还原嵌入字体、复杂图形与签章验签 |
+| OFD | `.ofd` | 国产版式文档（GB/T 33190）：由开源组件 [@ofdjs/viewer](https://github.com/Atw-Lee/ofdjs-viewer)（MIT）按页渲染到 Canvas，支持文字逐字定位 / CTM、嵌入字体、路径、图片、模板页、印章外观；可翻页 / 缩放，兼容性问题会给出提示。已知限制见组件文档（JBIG2、渐变填充、CGTransform 等尚未完整支持） |
 | 电子书 | `.epub` | 分页阅读，宽屏时双页显示；有目录跳转，支持方向键翻页、调字号、深色主题 |
 | Word | `.docx` | 转成 HTML 显示，保留标题、列表、表格、图片、粗体 / 斜体等 |
 | 表格 | `.xlsx` `.xls` `.xlsb` `.ods` | 多工作表切换，列号 A/B/C，表头固定 |
@@ -78,7 +78,7 @@
 - 首屏不阻塞加载任何第三方库：highlight.js 在浏览器空闲时预热，Markdown（marked + DOMPurify）、zip（JSZip）在用到时才加载；PDF、EPUB、Word、表格的渲染库在第一次打开对应文件时才加载
 - 源码视图每 200 行一块，用 CSS `content-visibility: auto` 跳过屏幕外内容的布局与绘制，20 万行的文件也能流畅滚动；后台高亮的 Worker 直接生成 HTML，主线程只负责插入
 - 读取过的文件字节按 LRU 缓存（上限约 96MB），切换文件时释放上一个视图的 Object URL
-- 依赖：[highlight.js](https://highlightjs.org/) 11.12.0、[marked](https://marked.js.org/) 18.2.1、[DOMPurify](https://github.com/cure53/DOMPurify) 3.4.18、[JSZip](https://stuk.github.io/jszip/) 3.10.1、[pdf.js](https://mozilla.github.io/pdf.js/) 6.5.438、[epub.js](https://github.com/futurepress/epub.js) 0.3.93、[mammoth](https://github.com/mwilliamson/mammoth.js) 1.13.0、[SheetJS](https://sheetjs.com/) 0.20.3
+- 依赖：[highlight.js](https://highlightjs.org/) 11.12.0、[marked](https://marked.js.org/) 18.2.1、[DOMPurify](https://github.com/cure53/DOMPurify) 3.4.18、[JSZip](https://stuk.github.io/jszip/) 3.10.1、[pdf.js](https://mozilla.github.io/pdf.js/) 6.5.438、[epub.js](https://github.com/futurepress/epub.js) 0.3.93、[mammoth](https://github.com/mwilliamson/mammoth.js) 1.13.0、[SheetJS](https://sheetjs.com/) 0.20.3、[@ofdjs/viewer](https://github.com/Atw-Lee/ofdjs-viewer) 0.1.2（OFD 渲染，MIT）
 - 第三方库从 npm 发布包复制到 `vendor/`，随站点部署，不依赖 CDN；PDF 的 CMap（中日韩字体映射）、标准字体和 wasm 解码器也一起放在本地
 
 ### 代码结构
@@ -106,7 +106,7 @@ src/
   views/code.js       源码视图
   views/preview.js    图片、Markdown、CSV、HTML / SVG、JSON 树
   views/structured.js Jupyter、邮件、日历、联系人、证书（PEM）
-  views/ofd.js        OFD 解析与 SVG 分页预览（按需加载）
+  views/ofd.js        OFD 分页 / 缩放封装（解析与绘制由 vendor 里的 @ofdjs/viewer 完成）
 ```
 
 ### 升级依赖 / 增加语言
