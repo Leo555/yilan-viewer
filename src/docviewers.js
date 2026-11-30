@@ -835,10 +835,14 @@ async function renderIwork(host, src, ctx) {
   const pdf = zip.file('QuickLook/Preview.pdf')
     || Object.values(zip.files).find((f) => /(^|\/)Preview\.pdf$/i.test(f.name));
   const app = { pages: 'Pages 文稿', key: 'Keynote 演示文稿', numbers: 'Numbers 表格' }[src.name.split('.').pop().toLowerCase()] || 'iWork 文档';
-  if (pdf && !pick) {
-    // 旧版带 PDF 预览：交给 PDF 渲染器
-    const bytes = await pdf.async('uint8array');
-    return renderPdf(host, { ...src, bytes }, ctx);
+  // QuickLook/Preview.pdf 是矢量版式，比内嵌位图清晰得多；有就优先用它
+  if (pdf) {
+    try {
+      const bytes = await pdf.async('uint8array');
+      return await renderPdf(host, { ...src, bytes }, ctx);
+    } catch (err) {
+      console.warn('iWork 的 PDF 预览打开失败，改用内嵌预览图', err);
+    }
   }
   if (!pick) {
     // 没有预览图也不直接报错：列出包内文件，至少能看清这个文稿包含什么
@@ -863,13 +867,66 @@ async function renderIwork(host, src, ctx) {
   const img = el('img');
   img.src = url;
   img.alt = `${app}预览`;
+
+  const bar = el('div', 'iwork-bar');
+  const fitBtn = el('button', 'btn', '适应窗口');
+  const widthBtn = el('button', 'btn', '适应宽度');
+  const actualBtn = el('button', 'btn', '100%');
+  const zoomOut = el('button', 'icon-btn text-btn', '−');
+  const zoomIn = el('button', 'icon-btn text-btn', '+');
+  const pct = el('span', 'iwork-zoom');
+  for (const b of [fitBtn, widthBtn, actualBtn, zoomOut, zoomIn]) b.type = 'button';
+  fitBtn.title = '整页缩放到窗口内';
+  widthBtn.title = '按窗口宽度显示（可上下滚动）';
+  actualBtn.title = '按图片原始像素显示';
+  zoomOut.title = '缩小';
+  zoomIn.title = '放大';
+  bar.append(fitBtn, widthBtn, actualBtn, zoomOut, pct, zoomIn,
+    el('span', 'iwork-hint', '内嵌位图预览，放大后仍会模糊'));
+
   const fig = el('figure', 'iwork-fig');
   fig.appendChild(img);
-  fig.appendChild(el('figcaption', null, `${app} · 这是文件内嵌的预览图（通常只有第一页 / 第一张幻灯片）`));
-  box.appendChild(fig);
+  fig.appendChild(el('figcaption', null, `${app} · 文件内嵌的预览图通常只有第一页 / 第一张工作表，且是低分辨率位图`));
+  box.append(bar, fig);
   host.replaceChildren(box);
-  img.onload = () => ctx.status(`${app}预览 · ${img.naturalWidth} × ${img.naturalHeight}`);
-  return { destroy() { URL.revokeObjectURL(url); } };
+
+  // 默认「适应宽度」：不再把整页 1024px 压进窗口高度，文字能大一圈
+  let mode = 'width'; // 'fit' | 'width' | 数字倍率
+  let applied = 1;
+  const apply = () => {
+    const w = img.naturalWidth;
+    const h = img.naturalHeight;
+    if (!w || !h) return;
+    const availW = Math.max(160, box.clientWidth - 48);
+    const availH = Math.max(160, box.clientHeight - 96);
+    // 位图放大只会更糊：自动模式最多到 100%，想放大由 +/- 手动控制
+    let s = mode === 'fit' ? Math.min(1, availW / w, availH / h)
+      : mode === 'width' ? Math.min(1, availW / w) : mode;
+    s = Math.min(4, Math.max(0.25, s));
+    applied = s;
+    img.style.width = `${Math.round(w * s)}px`;
+    pct.textContent = `${Math.round(s * 100)}%`;
+    fitBtn.classList.toggle('on', mode === 'fit');
+    widthBtn.classList.toggle('on', mode === 'width');
+    ctx.status(`${app}预览 · ${w} × ${h} · ${Math.round(s * 100)}%`);
+  };
+  const setMode = (m) => { mode = m; apply(); };
+  fitBtn.addEventListener('click', () => setMode('fit'));
+  widthBtn.addEventListener('click', () => setMode('width'));
+  actualBtn.addEventListener('click', () => setMode(1));
+  zoomOut.addEventListener('click', () => setMode(Math.max(0.25, applied / 1.25)));
+  zoomIn.addEventListener('click', () => setMode(Math.min(4, applied * 1.25)));
+  img.onload = apply;
+
+  let lastW = 0;
+  const ro = new ResizeObserver(() => {
+    if (box.clientWidth && box.clientWidth !== lastW) {
+      lastW = box.clientWidth;
+      if (mode === 'fit' || mode === 'width') apply();
+    }
+  });
+  ro.observe(box);
+  return { destroy() { ro.disconnect(); URL.revokeObjectURL(url); } };
 }
 
 /* ============================== 证书（二进制 DER） ============================== */

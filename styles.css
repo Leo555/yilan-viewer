@@ -585,10 +585,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .comic-label { min-width: 70px; text-align: center; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12px; }
 .comic-range { flex: 1; }
 
-/* iWork */
-.iwork-fig { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 100%; max-height: 100%; }
-.iwork-fig img { max-width: 100%; max-height: calc(100% - 40px); object-fit: contain; box-shadow: 0 2px 16px rgba(0, 0, 0, .18); border-radius: 4px; background: #fff; }
-.iwork-fig figcaption { color: var(--muted); font-size: 12px; text-align: center; }
+/* iWork：内嵌预览图是低分辨率位图，默认按宽度显示并可缩放，不再压进窗口高度 */
+.media.iwork { display: block; padding: 0; text-align: center; }
+.iwork-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 8px 12px; background: var(--bar); border-bottom: 1px solid var(--line); }
+.iwork-bar .btn.on { background: var(--accent); color: #fff; border-color: transparent; }
+.iwork-zoom { min-width: 44px; text-align: center; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.iwork-hint { font-size: 11px; color: var(--muted); }
+.iwork-fig { margin: 0 auto; display: inline-flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px; }
+.media .iwork-fig img { max-width: none; max-height: none; object-fit: contain; box-shadow: 0 2px 16px rgba(0, 0, 0, .18); border-radius: 4px; background: #fff; }
+.iwork-fig figcaption { max-width: 720px; color: var(--muted); font-size: 12px; text-align: center; }
 .iwork-files { padding: 24px 28px 60px; }
 .iwork-files h3 { margin: 0 0 10px; font-size: 16px; }
 .iwork-files p { color: var(--muted); line-height: 1.7; margin: 0 0 12px; }
