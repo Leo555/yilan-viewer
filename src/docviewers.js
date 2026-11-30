@@ -826,19 +826,39 @@ async function renderIwork(host, src, ctx) {
   const JSZip = await loadJSZip();
   let zip;
   try { zip = await JSZip.loadAsync(src.bytes); } catch { throw new Error('这个 iWork 文件不是单文件格式（可能是旧版的文件包），无法预览'); }
-  // 新版文件内带有预览图：preview.jpg（大图）或 QuickLook/Thumbnail.jpg（旧版）
-  const pick = ['preview.jpg', 'QuickLook/Preview.jpg', 'QuickLook/Thumbnail.jpg', 'preview-web.jpg', 'preview-micro.jpg']
-    .map((n) => zip.file(n)).find(Boolean)
-    || Object.values(zip.files).find((f) => /(^|\/)preview[^/]*\.(jpe?g|png)$/i.test(f.name));
-  const pdf = zip.file('QuickLook/Preview.pdf');
+  // 预览图命名在不同版本里差别很大：preview.jpg / QuickLook/Preview.png /
+  // QuickLook/Thumbnail.png 等，先按常见名字找，再按文件名模糊匹配
+  const names = ['preview.jpg', 'preview.jpeg', 'preview.png', 'preview-web.jpg', 'preview-micro.jpg',
+    'QuickLook/Preview.jpg', 'QuickLook/Preview.png', 'QuickLook/Thumbnail.jpg', 'QuickLook/Thumbnail.png'];
+  const pick = names.map((n) => zip.file(n)).find(Boolean)
+    || Object.values(zip.files).find((f) => !f.dir && /(^|\/)(preview|thumbnail)[^/]*\.(jpe?g|png)$/i.test(f.name));
+  const pdf = zip.file('QuickLook/Preview.pdf')
+    || Object.values(zip.files).find((f) => /(^|\/)Preview\.pdf$/i.test(f.name));
   const app = { pages: 'Pages 文稿', key: 'Keynote 演示文稿', numbers: 'Numbers 表格' }[src.name.split('.').pop().toLowerCase()] || 'iWork 文档';
-  const box = el('div', 'media iwork');
   if (pdf && !pick) {
     // 旧版带 PDF 预览：交给 PDF 渲染器
     const bytes = await pdf.async('uint8array');
     return renderPdf(host, { ...src, bytes }, ctx);
   }
-  if (!pick) throw new Error('文件里没有预览图（请在「设置」中开启「保存文稿预览」后重新保存）');
+  if (!pick) {
+    // 没有预览图也不直接报错：列出包内文件，至少能看清这个文稿包含什么
+    const entries = Object.values(zip.files).filter((f) => !f.dir);
+    const panel = el('div', 'iwork-files');
+    panel.append(
+      el('h3', null, app),
+      el('p', null, '这个文件没有内嵌预览图，无法还原版面。可下载后用 Pages / Numbers / Keynote 打开，包内文件如下：'),
+    );
+    const ul = el('ul');
+    for (const f of entries.slice(0, 40)) ul.appendChild(el('li', null, f.name));
+    panel.appendChild(ul);
+    if (entries.length > 40) panel.appendChild(el('p', null, `…… 还有 ${entries.length - 40} 个文件`));
+    const scroll = el('div', 'doc-scroll');
+    scroll.appendChild(panel);
+    host.replaceChildren(scroll);
+    ctx.status(`${app} · 无内嵌预览图 · ${entries.length} 个包内文件`);
+    return {};
+  }
+  const box = el('div', 'media iwork');
   const url = URL.createObjectURL(await pick.async('blob'));
   const img = el('img');
   img.src = url;

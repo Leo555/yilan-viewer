@@ -310,9 +310,9 @@ export async function fetchExamples() {
       }
     }
     const now = Date.now();
-    // 目录名统一用英文；文件名允许中文（OFD 样例等）。每段只允许 Unicode 字母 / 数字、
-    // . _ - 空格与常见中文标点，且不能是 . 或 ..，拼接 URL 时再逐段 encodeURIComponent。
-    const safe = (p) => typeof p === 'string' && p.split('/').every((s) => /^[\p{L}\p{N}._ \-、，（）·]+$/u.test(s) && s !== '.' && s !== '..');
+    // 目录名统一用英文；文件名允许中文（OFD / Pages 样例等）。每段只允许 Unicode 字母 / 数字、
+    // . _ - 空格与常见中文标点（含书名号、引号），且不能是 . 或 ..；拼 URL 时再逐段 encodeURIComponent。
+    const safe = (p) => typeof p === 'string' && p.split('/').every((s) => /^[\p{L}\p{N}._ \-、，（）《》〈〉「」『』“”‘’：；！？·]+$/u.test(s) && s !== '.' && s !== '..');
     return files
       .filter((f) => safe(f.path))
       .map((f) => {

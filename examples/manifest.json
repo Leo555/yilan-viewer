@@ -196,6 +196,14 @@
       "size": 839
     },
     {
+      "path": "documents/《桃花源记》赏析.pages",
+      "size": 3763252
+    },
+    {
+      "path": "documents/跨境ETF溢价率与涨幅对比.numbers",
+      "size": 117769
+    },
+    {
       "path": "documents/demo.numbers",
       "size": 137092
     },
@@ -208,12 +216,16 @@
       "size": 3057
     },
     {
-      "path": "documents/ofd/00000803.ofd",
-      "size": 11491
+      "path": "documents/ofd/复杂排版.ofd",
+      "size": 7447080
     },
     {
-      "path": "documents/ofd/33190-2016电子文件存储与交换格式版式文档.pdf",
-      "size": 9078933
+      "path": "documents/ofd/格式较全pdf.ofd",
+      "size": 168788
+    },
+    {
+      "path": "documents/ofd/全格式doc.ofd",
+      "size": 1028804
     },
     {
       "path": "documents/ofd/annotations.ofd",
@@ -222,34 +234,6 @@
     {
       "path": "documents/ofd/images.ofd",
       "size": 65725
-    },
-    {
-      "path": "documents/ofd/invoice.ofd",
-      "size": 5640
-    },
-    {
-      "path": "documents/ofd/template-and-layers.ofd",
-      "size": 52920
-    },
-    {
-      "path": "documents/ofd/text-and-fonts.ofd",
-      "size": 36762
-    },
-    {
-      "path": "documents/ofd/vector-paths.ofd",
-      "size": 3622
-    },
-    {
-      "path": "documents/ofd/全格式doc.ofd",
-      "size": 1028804
-    },
-    {
-      "path": "documents/ofd/复杂排版.ofd",
-      "size": 7447080
-    },
-    {
-      "path": "documents/ofd/格式较全pdf.ofd",
-      "size": 168788
     },
     {
       "path": "documents/report.docx",
