@@ -17,8 +17,24 @@
   },
   "files": [
     {
+      "path": "archives/demo-project.tar",
+      "size": 4096
+    },
+    {
       "path": "archives/demo-project.tar.gz",
-      "size": 358
+      "size": 359
+    },
+    {
+      "path": "archives/demo-project.tgz",
+      "size": 359
+    },
+    {
+      "path": "archives/demo-project.zip",
+      "size": 597
+    },
+    {
+      "path": "archives/notes.txt.gz",
+      "size": 117
     },
     {
       "path": "code/backend/crawler.py",
@@ -434,7 +450,7 @@
     },
     {
       "path": "README.md",
-      "size": 3613
+      "size": 3687
     },
     {
       "path": "text/access.log",

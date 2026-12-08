@@ -13,7 +13,7 @@
 | `text/` | Markdown、JSON / JSON Lines、CSV（逗号 / 分号，含引号内换行）、TSV、日志（应用日志 / 访问日志）、Diff、字幕（SRT / WebVTT）、LaTeX / BibTeX、无扩展名文件（CHANGELOG）、GBK 与 UTF-16 编码的文本 |
 | `media/` | `images/`：PNG、JPEG、WebP、AVIF、GIF / APNG / WebP 动图、SVG、BMP、ICO、TIFF（.tif / .tiff）<br>`videos/`：MP4（H.264 / AV1）、M4V、MOV、WebM（VP9）<br>`audio/`：MP3、M4A、OGG、Opus、WAV、FLAC |
 | `fonts/` | TTF（霞鹜文楷子集、Liberation Sans、Inter Bold）、可变字体（Roboto Flex，可拖动字重轴）、OTF（Inter Italic、Source Serif 4、Source Code Pro，CFF 轮廓）、WOFF、WOFF2、EOT、TTC 字体集合；均为 OFL 开源字体，许可见 `LICENSE-OFL.txt` |
-| `archives/` | 压缩包（.tar.gz），点开后可在浏览器里解压浏览 |
+| `archives/` | 常见压缩包：`.zip`、`.tar`、`.tar.gz`、`.tgz`（同一组小文件）与单文件 `.gz`；点开后可在浏览器里解压浏览 |
 | `misc/` | Jupyter 笔记本（.ipynb）、日历（.ics）、联系人（.vcf，虚构数据）、自签名演示证书（.pem / .der）、Keynote（.key）、漫画（.cbz） |
 
 ### OFD 标准能力 demo
