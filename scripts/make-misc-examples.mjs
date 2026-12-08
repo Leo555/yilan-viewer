@@ -158,7 +158,7 @@ try {
   console.warn('  跳过证书示例（需要 openssl）：', err.message);
 }
 
-/* ---------- 常见压缩包：同一组小文件打包成 zip / tar / tar.gz / tgz，另有单文件 .gz ---------- */
+/* ---------- 常见压缩包：每种格式各用独立目录名，解压后不会互相覆盖；另有单文件 .gz ---------- */
 // 固定时间戳，保证示例可由脚本稳定重建
 function tarEntry(name, data, mtime = 1735689600) {
   const h = Buffer.alloc(512);
@@ -172,23 +172,22 @@ function tarEntry(name, data, mtime = 1735689600) {
   h.write(`${sum.toString(8).padStart(6, '0')}\0 `, 148);
   return Buffer.concat([h, data, Buffer.alloc((512 - (data.length % 512)) % 512)]);
 }
-const tarFiles = [
-  ['demo-project/README.md', '# demo-project\n\n这个目录来自示例压缩包，在浏览器里解压后可以直接浏览。\n'],
-  ['demo-project/src/index.js', "export const hello = (name) => `你好，${name}`;\n"],
-  ['demo-project/package.json', '{\n  "name": "demo-project",\n  "version": "1.0.0"\n}\n'],
+const sampleFiles = (dir) => [
+  [`${dir}/README.md`, '# 压缩包示例\n\n这个目录来自 `archives/` 下的示例压缩包，在浏览器里解压后可以直接浏览。\n'],
+  [`${dir}/src/index.js`, "export const hello = (name) => `你好，${name}`;\n"],
+  [`${dir}/package.json`, `{\n  "name": "${dir}",\n  "version": "1.0.0"\n}\n`],
 ];
-const tar = Buffer.concat([...tarFiles.map(([n, d]) => tarEntry(n, Buffer.from(d))), Buffer.alloc(1024)]);
-const gz = gzipSync(tar);
-writeArchive('demo-project.tar', tar);
-writeArchive('demo-project.tar.gz', gz);
-writeArchive('demo-project.tgz', gz);
+const makeTar = (dir) => Buffer.concat([...sampleFiles(dir).map(([n, d]) => tarEntry(n, Buffer.from(d))), Buffer.alloc(1024)]);
+writeArchive('tar-demo.tar', makeTar('tar-demo'));
+writeArchive('targz-demo.tar.gz', gzipSync(makeTar('targz-demo')));
+writeArchive('tgz-demo.tgz', gzipSync(makeTar('tgz-demo')));
 writeArchive('notes.txt.gz', gzipSync(Buffer.from('一览压缩包示例\n\n这是一个单独的 .gz 文件，解压后会得到一个文本文件。\n')));
 {
   const zip = new JSZip();
   const date = new Date('2025-01-01T00:00:00Z');
   // createFolders: false：自动生成的目录条目会用当前时间，导致每次重建字节不同
-  for (const [n, d] of tarFiles) zip.file(n, d, { date, createFolders: false });
-  writeArchive('demo-project.zip', await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }));
+  for (const [n, d] of sampleFiles('zip-demo')) zip.file(n, d, { date, createFolders: false });
+  writeArchive('zip-demo.zip', await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }));
 }
 
 /* ---------- 漫画 CBZ：用示例图片和逐页生成的 SVG 组成 ---------- */

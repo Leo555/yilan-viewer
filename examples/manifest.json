@@ -17,24 +17,24 @@
   },
   "files": [
     {
-      "path": "archives/demo-project.tar",
+      "path": "archives/notes.txt.gz",
+      "size": 117
+    },
+    {
+      "path": "archives/tar-demo.tar",
       "size": 4096
     },
     {
-      "path": "archives/demo-project.tar.gz",
-      "size": 359
+      "path": "archives/targz-demo.tar.gz",
+      "size": 379
     },
     {
-      "path": "archives/demo-project.tgz",
-      "size": 359
+      "path": "archives/tgz-demo.tgz",
+      "size": 380
     },
     {
-      "path": "archives/demo-project.zip",
-      "size": 597
-    },
-    {
-      "path": "archives/notes.txt.gz",
-      "size": 117
+      "path": "archives/zip-demo.zip",
+      "size": 579
     },
     {
       "path": "code/backend/crawler.py",
@@ -450,7 +450,7 @@
     },
     {
       "path": "README.md",
-      "size": 3687
+      "size": 3754
     },
     {
       "path": "text/access.log",
