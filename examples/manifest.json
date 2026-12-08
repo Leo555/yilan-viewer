@@ -368,6 +368,10 @@
       "size": 144185
     },
     {
+      "path": "media/images/sunset.tif",
+      "size": 93954
+    },
+    {
       "path": "media/images/sunset.tiff",
       "size": 32341
     },
@@ -429,7 +433,7 @@
     },
     {
       "path": "README.md",
-      "size": 3564
+      "size": 3582
     },
     {
       "path": "text/access.log",

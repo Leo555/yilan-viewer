@@ -29,6 +29,7 @@ run('images/sunset.webp', [...still, '-c:v', 'libwebp', '-quality', '80']);
 run('images/sunset.avif', [...still, '-c:v', 'libaom-av1', '-still-picture', '1', '-crf', '32', '-cpu-used', '6', '-pix_fmt', 'yuv420p']);
 run('images/sunset-small.jpeg', [...still, ...small, '-q:v', '4']);
 run('images/sunset.tiff', [...still, ...small, '-compression_algo', 'deflate']);
+run('images/sunset.tif', [...still, ...small, '-compression_algo', 'lzw']);
 run('images/dots.webp', ['-i', src('images/loading.gif'), '-c:v', 'libwebp_anim', '-loop', '0', '-quality', '75']);
 run('images/dots.apng', ['-i', src('images/loading.gif'), '-plays', '0', '-f', 'apng']);
 
