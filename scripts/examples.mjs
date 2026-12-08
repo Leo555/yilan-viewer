@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../examples/', import.meta.url));
 const OUT = 'manifest.json';
 // 侧边栏中示例分类的显示顺序
-const ORDER = ['documents', 'code', 'text', 'media', 'fonts', 'misc'];
+const ORDER = ['documents', 'code', 'text', 'media', 'fonts', 'archives', 'misc'];
 // 子目录的显示顺序：相对 examples/ 的目录路径 → 子目录名
 const SUB_ORDER = {
   media: ['images', 'videos', 'audio'],

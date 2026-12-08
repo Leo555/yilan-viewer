@@ -1,4 +1,4 @@
-// 生成「其他」类示例：Jupyter / 邮件 / 日历 / 联系人 / 证书 / tar.gz / 漫画 / iWork，写入 examples/misc/（邮件写入 examples/documents/）
+// 生成「其他」类示例：Jupyter / 邮件 / 日历 / 联系人 / 证书 / tar.gz / 漫画 / iWork，写入 examples/misc/（压缩包写入 examples/archives/，邮件写入 examples/documents/）
 // 用法：npm run examples:misc
 // 证书由脚本即时生成（自签名，仅作演示），不包含任何真实私钥；联系人、邮件均为虚构数据。
 import { execFileSync } from 'node:child_process';
@@ -14,10 +14,13 @@ const JSZip = require('jszip');
 const root = fileURLToPath(new URL('../examples/', import.meta.url));
 const out = join(root, 'misc');
 const docOut = join(root, 'documents');
+const archiveOut = join(root, 'archives');
 mkdirSync(out, { recursive: true });
 mkdirSync(docOut, { recursive: true });
+mkdirSync(archiveOut, { recursive: true });
 const write = (name, data) => { writeFileSync(join(out, name), data); console.log(`  ${name}`); };
 const writeDoc = (name, data) => { writeFileSync(join(docOut, name), data); console.log(`  documents/${name}`); };
+const writeArchive = (name, data) => { writeFileSync(join(archiveOut, name), data); console.log(`  archives/${name}`); };
 
 /* ---------- Jupyter：含 Markdown、代码、文本输出、表格（HTML）、PNG 图表、报错 ---------- */
 function chartPng() {
@@ -174,7 +177,7 @@ const tarFiles = [
   ['demo-project/package.json', '{\n  "name": "demo-project",\n  "version": "1.0.0"\n}\n'],
 ];
 const tar = Buffer.concat([...tarFiles.map(([n, d]) => tarEntry(n, Buffer.from(d))), Buffer.alloc(1024)]);
-write('demo-project.tar.gz', gzipSync(tar));
+writeArchive('demo-project.tar.gz', gzipSync(tar));
 
 /* ---------- 漫画 CBZ：用示例图片和逐页生成的 SVG 组成 ---------- */
 {

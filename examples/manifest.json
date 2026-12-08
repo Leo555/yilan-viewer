@@ -5,6 +5,7 @@
     "text",
     "media",
     "fonts",
+    "archives",
     "misc"
   ],
   "subOrder": {
@@ -15,6 +16,10 @@
     ]
   },
   "files": [
+    {
+      "path": "archives/demo-project.tar.gz",
+      "size": 358
+    },
     {
       "path": "code/backend/crawler.py",
       "size": 1673
@@ -420,10 +425,6 @@
       "size": 863
     },
     {
-      "path": "misc/demo-project.tar.gz",
-      "size": 358
-    },
-    {
       "path": "misc/demo.key",
       "size": 470525
     },
@@ -433,7 +434,7 @@
     },
     {
       "path": "README.md",
-      "size": 3582
+      "size": 3613
     },
     {
       "path": "text/access.log",

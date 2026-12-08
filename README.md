@@ -121,7 +121,7 @@ npm run vendor   # 重新生成 vendor/
 
 ### 示例文件
 
-首页的「查看示例」会加载 `examples/` 下的示例，按 `documents / code / text / media / fonts / misc` 六类组织（`media` 下再分 `images / videos / audio`；顺序由 `scripts/examples.mjs` 中的 `ORDER`、`SUB_ORDER` 决定），点开某个文件时才去取它的内容。
+首页的「查看示例」会加载 `examples/` 下的示例，按 `documents / code / text / media / fonts / archives / misc` 七类组织（`media` 下再分 `images / videos / audio`；顺序由 `scripts/examples.mjs` 中的 `ORDER`、`SUB_ORDER` 决定），点开某个文件时才去取它的内容。
 
 ```bash
 npm run examples          # 增删示例后重新生成 examples/manifest.json
