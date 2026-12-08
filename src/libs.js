@@ -16,6 +16,17 @@ export function loadHljs() {
 
 export const loadPurify = () => loadScript(`${V}/dompurify/purify.min.js`, 'DOMPurify').then(() => globalThis.DOMPurify);
 export const loadJSZip = () => loadScript(`${V}/jszip/jszip.min.js`, 'JSZip').then(() => globalThis.JSZip);
+
+/** TIFF 解码：UTIF.js 用 pako 解开 Deflate 压缩，必须先加载 pako */
+let tiffReady = null;
+export function loadTiff() {
+  tiffReady ||= (async () => {
+    await loadScript(`${V}/utif/pako_inflate.min.js`, 'pako');
+    await loadScript(`${V}/utif/UTIF.js`, 'UTIF');
+    return globalThis.UTIF;
+  })().catch((err) => { tiffReady = null; throw err; });
+  return tiffReady;
+}
 export const loadMarkdown = () => Promise.all([
   loadScript(`${V}/marked/marked.umd.js`, 'marked'),
   loadPurify(),

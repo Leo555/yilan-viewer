@@ -24,7 +24,7 @@
 | 代码 | 80 多种语言 | 语法高亮；按文件名和内容自动识别语言，也可手动切换 |
 | 文本 | Markdown、CSV / TSV、JSON、日志、字幕等 | Markdown / CSV / JSON 可在「预览」和「源码」之间切换；文本编码自动识别 |
 | 网页 | `.html` `.svg` | 放在隔离沙箱中渲染，不执行脚本 |
-| 图片 | PNG、JPG、GIF、WebP、AVIF、BMP、ICO | 显示原始尺寸 |
+| 图片 | PNG、JPG、GIF、WebP、AVIF、BMP、ICO、TIFF / TIF | 显示原始尺寸；TIFF 由 UTIF.js 在本机解码（LZW、Deflate、CCITT 传真、JPEG、PackBits 等压缩），多页文件可逐页翻看 |
 | 音视频 | MP3、WAV、OGG、M4A、FLAC、MP4、WebM、MOV | 浏览器原生播放器，能否播放取决于浏览器支持的编码 |
 | 字体 | TTF、OTF、WOFF、WOFF2、EOT、TTC / OTC | 多字号示例（可编辑）、字符表、字体名称与版权；可变字体可拖动各轴；TTC / OTC 浏览器无法加载，只显示文件信息 |
 
@@ -78,7 +78,7 @@
 - 首屏不阻塞加载任何第三方库：highlight.js 在浏览器空闲时预热，Markdown（marked + DOMPurify）、zip（JSZip）在用到时才加载；PDF、EPUB、Word、表格的渲染库在第一次打开对应文件时才加载
 - 源码视图每 200 行一块，用 CSS `content-visibility: auto` 跳过屏幕外内容的布局与绘制，20 万行的文件也能流畅滚动；后台高亮的 Worker 直接生成 HTML，主线程只负责插入
 - 读取过的文件字节按 LRU 缓存（上限约 96MB），切换文件时释放上一个视图的 Object URL
-- 依赖：[highlight.js](https://highlightjs.org/) 11.12.0、[marked](https://marked.js.org/) 18.2.1、[DOMPurify](https://github.com/cure53/DOMPurify) 3.4.18、[JSZip](https://stuk.github.io/jszip/) 3.10.1、[pdf.js](https://mozilla.github.io/pdf.js/) 6.5.438、[epub.js](https://github.com/futurepress/epub.js) 0.3.93、[mammoth](https://github.com/mwilliamson/mammoth.js) 1.13.0、[SheetJS](https://sheetjs.com/) 0.20.3、[@ofdjs/viewer](https://github.com/Atw-Lee/ofdjs-viewer) 0.1.2（OFD 渲染，MIT）
+- 依赖：[highlight.js](https://highlightjs.org/) 11.12.0、[marked](https://marked.js.org/) 18.2.1、[DOMPurify](https://github.com/cure53/DOMPurify) 3.4.18、[JSZip](https://stuk.github.io/jszip/) 3.10.1、[pdf.js](https://mozilla.github.io/pdf.js/) 6.5.438、[epub.js](https://github.com/futurepress/epub.js) 0.3.93、[mammoth](https://github.com/mwilliamson/mammoth.js) 1.13.0、[SheetJS](https://sheetjs.com/) 0.20.3、[@ofdjs/viewer](https://github.com/Atw-Lee/ofdjs-viewer) 0.1.2（OFD 渲染，MIT）、[UTIF.js](https://github.com/photopea/UTIF.js) 3.1.0 + [pako](https://github.com/nodeca/pako) 1.0.11（TIFF 解码，MIT）
 - 第三方库从 npm 发布包复制到 `vendor/`，随站点部署，不依赖 CDN；PDF 的 CMap（中日韩字体映射）、标准字体和 wasm 解码器也一起放在本地
 
 ### 代码结构

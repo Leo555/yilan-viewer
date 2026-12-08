@@ -366,7 +366,7 @@ async function renderCurrent() {
     } else if (cur.kind === 'image') {
       const blob = await cur.file.getBlob();
       if (stale()) return;
-      renderImage(content, blob, cur.file.path, (size) => { if (!stale()) updateStatus(size); });
+      renderImage(content, blob, cur.file.path, (size) => { if (!stale()) updateStatus(size); }, stale);
     } else if (cur.tooBig) {
       message(content, `文件太大（${formatSize(cur.file.size)}），超过 ${formatSize(cur.doc ? MAX_DOC : MAX_TEXT)} 的文件不在页面里显示。`);
     } else if (cur.binary && isArchive(cur.file.path)) {

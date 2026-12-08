@@ -2,16 +2,21 @@
 import { el, escapeHtml, viewUrl } from '../util.js';
 import { MAX_CSV_ROWS } from '../state.js';
 import { baseName } from '../languages.js';
-import { loadMarkdown } from '../libs.js';
+import { loadMarkdown, loadTiff } from '../libs.js';
 
 /* ---------- 图片 ---------- */
-export function renderImage(content, blob, name, onSize) {
+export function renderImage(content, blob, name, onSize, stale = () => false) {
+  // Chromium / Firefox 不原生解码 TIFF，交给 UTIF.js 转成 Canvas
+  if (/\.(tif|tiff)$/i.test(name)) {
+    renderTiff(content, blob, name, onSize, stale);
+    return;
+  }
   const wrap = el('div', 'media');
   const img = new Image();
   img.alt = baseName(name);
   img.decoding = 'async';
   img.onload = () => onSize(`${img.naturalWidth} × ${img.naturalHeight}`);
-  // TIFF / HEIC 等只有部分浏览器（Safari）能显示
+  // HEIC 等只有部分浏览器（Safari）能显示
   img.onerror = () => {
     const ext = name.split('.').pop().toUpperCase();
     wrap.replaceChildren(el('div', 'doc-empty', `当前浏览器不支持显示 ${ext} 图片，可以下载后查看，或换用 Safari 打开。`));
@@ -20,6 +25,102 @@ export function renderImage(content, blob, name, onSize) {
   img.src = viewUrl(blob);
   wrap.appendChild(img);
   content.replaceChildren(wrap);
+}
+
+/**
+ * TIFF 预览：UTIF.js 解码出 RGBA 后画到 canvas，支持多页 TIFF 逐页翻看。
+ * 每页只在显示时解码，避免多页扫描件一次性占满内存。
+ */
+async function renderTiff(content, blob, name, onSize, stale) {
+  const wrap = el('div', 'media tiff');
+  const stage = el('div', 'tiff-stage');
+  stage.appendChild(el('div', 'doc-empty', '正在解码 TIFF…'));
+  wrap.appendChild(stage);
+  content.replaceChildren(wrap);
+
+  const empty = (text) => { if (!stale()) wrap.replaceChildren(el('div', 'doc-empty', text)); };
+  /** UTIF 解不了的格式再交给浏览器原生（Safari 支持 TIFF） */
+  const native = () => {
+    const img = new Image();
+    img.alt = baseName(name);
+    img.onload = () => onSize(`${img.naturalWidth} × ${img.naturalHeight}`);
+    img.onerror = () => { empty('无法解码这个 TIFF 图片，可以下载后查看。'); onSize(''); };
+    img.src = viewUrl(blob);
+    stage.replaceChildren(img);
+  };
+
+  let UTIF, buffer, ifds;
+  try {
+    UTIF = await loadTiff();
+    if (stale()) return;
+    buffer = await blob.arrayBuffer();
+    if (stale()) return;
+    const bytes = new Uint8Array(buffer);
+    ifds = UTIF.decode(buffer).filter((ifd) => ifd.t256); // 跳过没有宽度的非图像 IFD
+    // ffmpeg 等写出旧式压缩码 32946（Deflate / PKZIP），UTIF 只认标准的 8；
+    // 两者都是 zlib 流，按 zlib 头校验后归一化，避免解出全透明图片
+    for (const ifd of ifds) {
+      if (ifd.t259?.[0] !== 32946) continue;
+      const off = ifd.t273?.[0] ?? ifd.t324?.[0];
+      const b0 = off == null ? null : bytes[off];
+      const b1 = off == null ? null : bytes[off + 1];
+      if (b0 != null && (b0 & 0x0f) === 8 && ((b0 << 8 | b1) % 31) === 0) ifd.t259 = [8];
+    }
+    if (!ifds.length) throw new Error('没有找到图像页');
+  } catch (err) {
+    console.warn('TIFF 解码失败，尝试浏览器原生显示', err);
+    if (!stale()) native();
+    return;
+  }
+
+  const total = ifds.length;
+  let page = 0;
+  let bar, label, prev, next;
+  if (total > 1) {
+    bar = el('div', 'tiff-bar');
+    prev = el('button', 'btn', '上一页');
+    next = el('button', 'btn', '下一页');
+    label = el('span', 'tiff-page-num');
+    prev.type = next.type = 'button';
+    prev.addEventListener('click', () => go(-1));
+    next.addEventListener('click', () => go(1));
+    bar.append(prev, label, next);
+    wrap.insertBefore(bar, stage);
+  }
+
+  const draw = () => {
+    const ifd = ifds[page];
+    let canvas;
+    try {
+      UTIF.decodeImage(buffer, ifd, ifds);
+      const rgba = UTIF.toRGBA8(ifd);
+      if (stale()) return;
+      canvas = el('canvas');
+      canvas.width = ifd.width;
+      canvas.height = ifd.height;
+      canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(rgba), ifd.width, ifd.height), 0, 0);
+    } catch (err) {
+      empty(`TIFF 第 ${page + 1} 页解码失败：${err?.message || err}`);
+      onSize('');
+      return;
+    }
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', `${baseName(name)}${total > 1 ? ` 第 ${page + 1} 页` : ''}`);
+    stage.replaceChildren(canvas);
+    if (bar) {
+      label.textContent = `第 ${page + 1} / ${total} 页`;
+      prev.disabled = page === 0;
+      next.disabled = page === total - 1;
+    }
+    onSize(total > 1 ? `${ifd.width} × ${ifd.height} · 第 ${page + 1} / ${total} 页` : `${ifd.width} × ${ifd.height}`);
+  };
+  const go = (delta) => {
+    const to = page + delta;
+    if (to < 0 || to >= total) return;
+    page = to;
+    draw();
+  };
+  draw();
 }
 
 /* ---------- Markdown ---------- */

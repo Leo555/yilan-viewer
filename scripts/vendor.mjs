@@ -37,6 +37,11 @@ const files = [
   ['node_modules/xlsx/LICENSE', 'vendor/xlsx/LICENSE'],
   ['node_modules/@ofdjs/viewer/dist/browser/ofdjs.js', 'vendor/ofd/ofdjs.js'],
   ['node_modules/@ofdjs/viewer/LICENSE', 'vendor/ofd/LICENSE'],
+  // TIFF 解码：UTIF.js 处理 Deflate 压缩时依赖 pako 的 inflate，两者按序加载
+  ['node_modules/pako/dist/pako_inflate.min.js', 'vendor/utif/pako_inflate.min.js'],
+  ['node_modules/pako/LICENSE', 'vendor/utif/LICENSE-pako'],
+  ['node_modules/utif/UTIF.js', 'vendor/utif/UTIF.js'],
+  ['node_modules/utif/LICENSE', 'vendor/utif/LICENSE'],
 ];
 
 // 整个目录复制：PDF 的中日韩字符映射、标准字体、图像解码 wasm、色彩配置、批注图标
